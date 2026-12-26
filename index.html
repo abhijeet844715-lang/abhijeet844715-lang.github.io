@@ -102,18 +102,6 @@
       outline: 3px solid #fff;
       outline-offset: 4px;
     }
-    .music-button {
-      display: block;
-      margin: 22px auto 0;
-      padding: 11px 20px;
-      border: 1px solid rgba(255,255,255,.75);
-      border-radius: 999px;
-      color: #fff;
-      background: rgba(255,255,255,.18);
-      box-shadow: 0 8px 22px rgba(130,24,76,.2);
-      font: inherit;
-      cursor: pointer;
-    }
     .photo-gallery {
       position: fixed;
       inset: 0;
@@ -409,8 +397,8 @@
     <p>Aapki ek smile meri duniya ko thoda aur khoobsurat bana deti hai ✨</p>
     <p><strong>Will you be mine forever?</strong></p>
     <p class="small">Just us, lots of smiles, and a lifetime of love 💖</p>
+    <p class="lyric-line">Yes, yes, I love you 💞</p>
     <button class="love-button" id="loveButton" type="button" aria-label="Send 100 love messages">❤️</button>
-    <button class="music-button" id="musicButton" type="button" aria-pressed="false">🎵 Tap to play the tune</button>
   </main>
   <div class="love-reveal" id="loveReveal" aria-hidden="true">
     <div>
@@ -490,37 +478,26 @@
 
     let songPlayer = null;
     let songStarted = false;
-    const musicButton = document.getElementById("musicButton");
 
     function startLoveSong() {
-      if (songPlayer) {
-        songStarted = true;
-        if (songPlayer.state !== "running") {
-          songPlayer.resume();
-        }
-        return;
-      }
-
       const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) {
-        musicButton.textContent = "Audio isn't supported in this browser";
-        return;
-      }
-
-      const context = new AudioContext();
-      songPlayer = context;
-      songStarted = true;
-
-      const melody = [
-        523.25, 659.25, 783.99, 659.25,
-        698.46, 783.99, 987.77, 783.99,
-        659.25, 783.99, 1046.5, 987.77,
-        783.99, 659.25, 698.46, 523.25
-      ];
+      if (!AudioContext) return;
+      if (!songPlayer) songPlayer = new AudioContext();
+      const context = songPlayer;
 
       function playLoop() {
         if (!songStarted) return;
+        if (context.state !== "running") {
+          songStarted = false;
+          return;
+        }
         const start = context.currentTime + 0.02;
+        const melody = [
+          523.25, 659.25, 783.99, 659.25,
+          698.46, 783.99, 987.77, 783.99,
+          659.25, 783.99, 1046.5, 987.77,
+          783.99, 659.25, 698.46, 523.25
+        ];
         melody.forEach((frequency, index) => {
           const oscillator = context.createOscillator();
           const gain = context.createGain();
@@ -552,30 +529,20 @@
         setTimeout(playLoop, 4600);
       }
 
-      context.resume().then(playLoop);
+      context.resume().then(() => {
+        if (!songStarted) {
+          songStarted = true;
+          playLoop();
+        }
+      }).catch(() => {
+        songStarted = false;
+      });
     }
 
-    musicButton.addEventListener("click", () => {
-      if (songStarted && songPlayer && songPlayer.state === "running") {
-        songStarted = false;
-        songPlayer.suspend();
-        musicButton.textContent = "🎵 Tap to play the tune";
-        musicButton.setAttribute("aria-pressed", "false");
-        return;
-      }
-      startLoveSong();
-      if (songStarted) {
-        musicButton.textContent = "🔊 Tune is playing";
-        musicButton.setAttribute("aria-pressed", "true");
-      }
-    });
+    startLoveSong();
 
     document.getElementById("loveButton").addEventListener("click", () => {
-      document.getElementById("songPlayerContainer").classList.add("show");
-      if (!songStarted) {
-        songStarted = true;
-        startLoveSong();
-      }
+      startLoveSong();
 
       const cuteLines = [
         "Kaavya, tumhari smile meri favourite cheez hai 💖",
