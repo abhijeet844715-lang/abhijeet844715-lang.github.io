@@ -453,6 +453,8 @@
     document.getElementById("photoHeart").addEventListener("click", () => {
       photoGallery.classList.add("show");
       photoGallery.setAttribute("aria-hidden", "false");
+      startLoveSong();
+      speakSongLyric();
     });
     document.getElementById("galleryClose").addEventListener("click", closePhotoGallery);
     photoGallery.addEventListener("click", (event) => {
@@ -547,14 +549,9 @@
       });
     }
 
-    startLoveSong();
-    document.addEventListener("pointerdown", () => {
-      startLoveSong();
-      speakSongLyric();
-    }, { once: true });
-
     document.getElementById("loveButton").addEventListener("click", () => {
       startLoveSong();
+      speakSongLyric();
 
       const cuteLines = [
         "Kaavya, tumhari smile meri favourite cheez hai 💖",
