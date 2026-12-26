@@ -329,13 +329,6 @@
       8%, 92% { opacity: 1; transform: translateY(0) scale(1); }
       100% { opacity: 0; transform: translateY(-18px) scale(.9); }
     }
-    .lyric-line {
-      margin: 0 12px 10px !important;
-      font-size: clamp(20px, 5.5vw, 34px) !important;
-      font-style: italic;
-      letter-spacing: 1px;
-      animation: lyric-glow 1.8s ease-in-out infinite;
-    }
     .song-player {
       position: fixed;
       left: -10px;
@@ -370,12 +363,6 @@
       from { opacity: 0; transform: translateY(24px) scale(.85); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes lyric-glow {
-      50% {
-        transform: scale(1.04);
-        text-shadow: 0 0 22px rgba(255,255,255,.95);
-      }
-    }
     @keyframes float {
       to { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
     }
@@ -397,7 +384,6 @@
     <p>Aapki ek smile meri duniya ko thoda aur khoobsurat bana deti hai ✨</p>
     <p><strong>Will you be mine forever?</strong></p>
     <p class="small">Just us, lots of smiles, and a lifetime of love 💖</p>
-    <p class="lyric-line">Yes, yes, I love you 💞</p>
     <button class="love-button" id="loveButton" type="button" aria-label="Send 100 love messages">❤️</button>
   </main>
   <div class="love-reveal" id="loveReveal" aria-hidden="true">
@@ -479,6 +465,17 @@
     let songPlayer = null;
     let songStarted = false;
 
+    function speakSongLyric() {
+      if (!("speechSynthesis" in window)) return;
+      const lyric = new SpeechSynthesisUtterance("Yes, yes, I love you, easy to say");
+      lyric.lang = "en-US";
+      lyric.rate = 0.88;
+      lyric.pitch = 1.2;
+      lyric.volume = 0.85;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(lyric);
+    }
+
     function startLoveSong() {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) return;
@@ -492,6 +489,7 @@
           songStarted = false;
           return;
         }
+        speakSongLyric();
         const start = context.currentTime + 0.02;
         const melody = [
           523.25, 659.25, 783.99, 659.25,
@@ -541,7 +539,10 @@
     }
 
     startLoveSong();
-    document.addEventListener("pointerdown", startLoveSong, { once: true });
+    document.addEventListener("pointerdown", () => {
+      startLoveSong();
+      speakSongLyric();
+    }, { once: true });
 
     document.getElementById("loveButton").addEventListener("click", () => {
       startLoveSong();
