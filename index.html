@@ -196,6 +196,35 @@
       text-shadow: 0 4px 18px rgba(129, 26, 79, .38);
       animation: reveal-text 1s ease .35s both;
     }
+    .song-player {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      z-index: 30;
+      width: min(90vw, 360px);
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,.85);
+      border-radius: 16px;
+      background: rgba(99, 22, 65, .75);
+      box-shadow: 0 12px 32px rgba(87, 16, 59, .35);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity .35s ease, transform .35s ease, visibility .35s;
+    }
+    .song-player.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+    .song-player iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
     @keyframes big-heart {
       0%, 100% { transform: scale(1) rotate(-2deg); }
       18% { transform: scale(1.18) rotate(3deg); }
@@ -235,6 +264,9 @@
       <p>I really love you, Kaavya</p>
     </div>
   </div>
+  <div class="song-player" id="songPlayerContainer" aria-label="Love song">
+    <div id="youtubePlayer"></div>
+  </div>
   <script>
     const hearts = ["💖","💕","💗","💘","❤️","🌹","🌸","🥰","💝","✨"];
     const petals = ["🌹","🌸","🌺","🥀","💐","🌷"];
@@ -273,52 +305,37 @@
       document.body.appendChild(sparkle);
     }
 
-    function playCuteLoveMelody() {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
+    let songPlayer = null;
+    let playSongOnReady = false;
 
-      const context = new AudioContext();
-      context.resume().then(() => {
-        const notes = [
-          523.25, 659.25, 783.99, 659.25,
-          698.46, 783.99, 987.77, 783.99,
-          659.25, 783.99, 1046.50, 987.77
-        ];
-        const start = context.currentTime + 0.05;
-
-        notes.forEach((frequency, index) => {
-          const oscillator = context.createOscillator();
-          const gain = context.createGain();
-          const harmony = context.createOscillator();
-          const harmonyGain = context.createGain();
-          const noteStart = start + index * 0.28;
-
-          oscillator.type = "triangle";
-          oscillator.frequency.setValueAtTime(frequency, noteStart);
-          gain.gain.setValueAtTime(0.0001, noteStart);
-          gain.gain.exponentialRampToValueAtTime(0.18, noteStart + 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.42);
-
-          harmony.type = "sine";
-          harmony.frequency.setValueAtTime(frequency * 2, noteStart);
-          harmonyGain.gain.setValueAtTime(0.0001, noteStart);
-          harmonyGain.gain.exponentialRampToValueAtTime(0.025, noteStart + 0.04);
-          harmonyGain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.32);
-
-          oscillator.connect(gain);
-          harmony.connect(harmonyGain);
-          gain.connect(context.destination);
-          harmonyGain.connect(context.destination);
-          oscillator.start(noteStart);
-          harmony.start(noteStart);
-          oscillator.stop(noteStart + 0.44);
-          harmony.stop(noteStart + 0.34);
-        });
+    function onYouTubeIframeAPIReady() {
+      songPlayer = new YT.Player("youtubePlayer", {
+        videoId: "2d-QeQyWMfY",
+        playerVars: {
+          autoplay: 0,
+          controls: 1,
+          playsinline: 1,
+          rel: 0
+        },
+        events: {
+          onReady(event) {
+            if (playSongOnReady) event.target.playVideo();
+          }
+        }
       });
     }
 
+    const youtubeApi = document.createElement("script");
+    youtubeApi.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(youtubeApi);
+
     document.getElementById("loveButton").addEventListener("click", () => {
-      playCuteLoveMelody();
+      document.getElementById("songPlayerContainer").classList.add("show");
+      if (songPlayer) {
+        songPlayer.playVideo();
+      } else {
+        playSongOnReady = true;
+      }
       for (let i = 0; i < 100; i++) {
         setTimeout(() => {
           const message = document.createElement("span");
