@@ -346,32 +346,59 @@
     let songStarted = false;
 
     function startLoveSong() {
-      if (songPlayer) return;
+      if (songPlayer) {
+        songPlayer.resume();
+        return;
+      }
 
-      const iframe = document.createElement("iframe");
-      iframe.title = "Love song";
-      iframe.allow = "autoplay; encrypted-media";
-      iframe.allowFullscreen = false;
-      iframe.src = "https://www.youtube-nocookie.com/embed/2d-QeQyWMfY"
-        + "?autoplay=1&mute=1&controls=0&playsinline=1&rel=0"
-        + "&loop=1&playlist=2d-QeQyWMfY&enablejsapi=1";
-      document.getElementById("youtubePlayer").appendChild(iframe);
-      songPlayer = iframe;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
 
-      setTimeout(() => {
-        iframe.contentWindow.postMessage(
-          '{"event":"command","func":"unMute","args":[]}',
-          "*"
-        );
-        iframe.contentWindow.postMessage(
-          '{"event":"command","func":"setVolume","args":[100]}',
-          "*"
-        );
-        iframe.contentWindow.postMessage(
-          '{"event":"command","func":"playVideo","args":[]}',
-          "*"
-        );
-      }, 800);
+      const context = new AudioContext();
+      songPlayer = context;
+
+      const melody = [
+        523.25, 659.25, 783.99, 659.25,
+        698.46, 783.99, 987.77, 783.99,
+        659.25, 783.99, 1046.5, 987.77,
+        783.99, 659.25, 698.46, 523.25
+      ];
+
+      function playLoop() {
+        if (!songStarted) return;
+        const start = context.currentTime + 0.02;
+        melody.forEach((frequency, index) => {
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          const overtone = context.createOscillator();
+          const overtoneGain = context.createGain();
+          const noteStart = start + index * 0.28;
+
+          oscillator.type = "triangle";
+          oscillator.frequency.setValueAtTime(frequency, noteStart);
+          gain.gain.setValueAtTime(0.0001, noteStart);
+          gain.gain.exponentialRampToValueAtTime(0.16, noteStart + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.42);
+
+          overtone.type = "sine";
+          overtone.frequency.setValueAtTime(frequency * 2, noteStart);
+          overtoneGain.gain.setValueAtTime(0.0001, noteStart);
+          overtoneGain.gain.exponentialRampToValueAtTime(0.025, noteStart + 0.03);
+          overtoneGain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.32);
+
+          oscillator.connect(gain);
+          overtone.connect(overtoneGain);
+          gain.connect(context.destination);
+          overtoneGain.connect(context.destination);
+          oscillator.start(noteStart);
+          overtone.start(noteStart);
+          oscillator.stop(noteStart + 0.44);
+          overtone.stop(noteStart + 0.34);
+        });
+        setTimeout(playLoop, 4600);
+      }
+
+      context.resume().then(playLoop);
     }
 
     document.getElementById("loveButton").addEventListener("click", () => {
