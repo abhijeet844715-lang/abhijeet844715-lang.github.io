@@ -484,6 +484,7 @@
       if (!AudioContext) return;
       if (!songPlayer) songPlayer = new AudioContext();
       const context = songPlayer;
+      if (songStarted && context.state === "running") return;
 
       function playLoop() {
         if (!songStarted) return;
@@ -540,6 +541,7 @@
     }
 
     startLoveSong();
+    document.addEventListener("pointerdown", startLoveSong, { once: true });
 
     document.getElementById("loveButton").addEventListener("click", () => {
       startLoveSong();
