@@ -362,6 +362,7 @@
     <p class="small">Just us, lots of smiles, and a lifetime of love 💖</p>
     <button class="love-button" id="loveButton" type="button" aria-label="Send 100 love messages">❤️</button>
   </main>
+  <audio id="loveSong" src="audio/yes-yes-i-love-you.mp3" preload="auto" loop></audio>
   <div class="love-reveal" id="loveReveal" aria-hidden="true">
     <div>
       <button class="big-heart" id="photoHeart" type="button" aria-label="Tap to see our photos">💖</button>
@@ -434,6 +435,15 @@
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closePhotoGallery();
     });
+
+    const loveSong = document.getElementById("loveSong");
+    function playLoveSong() {
+      loveSong.currentTime = 0;
+      loveSong.play().catch(() => {});
+    }
+
+    document.getElementById("loveButton").addEventListener("click", playLoveSong);
+    document.getElementById("photoHeart").addEventListener("click", playLoveSong);
 
     document.getElementById("loveButton").addEventListener("click", () => {
       const cuteLines = [
