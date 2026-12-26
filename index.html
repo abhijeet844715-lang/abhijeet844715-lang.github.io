@@ -467,13 +467,22 @@
 
     function speakSongLyric() {
       if (!("speechSynthesis" in window)) return;
-      const lyric = new SpeechSynthesisUtterance("Yes, yes, I love you, easy to say");
-      lyric.lang = "en-US";
-      lyric.rate = 0.88;
-      lyric.pitch = 1.2;
-      lyric.volume = 0.85;
       window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(lyric);
+
+      const russianLyric = new SpeechSynthesisUtterance("Я тебя люблю");
+      russianLyric.lang = "ru-RU";
+      russianLyric.rate = 0.82;
+      russianLyric.pitch = 1.15;
+      russianLyric.volume = 0.9;
+
+      const englishLyric = new SpeechSynthesisUtterance("Yes, yes, I love you, easy to say");
+      englishLyric.lang = "en-US";
+      englishLyric.rate = 0.88;
+      englishLyric.pitch = 1.2;
+      englishLyric.volume = 0.9;
+
+      russianLyric.onend = () => window.speechSynthesis.speak(englishLyric);
+      window.speechSynthesis.speak(russianLyric);
     }
 
     function startLoveSong() {
