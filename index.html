@@ -345,54 +345,34 @@
     let songPlayer = null;
     let songStarted = false;
 
-    function onYouTubeIframeAPIReady() {
-      // The player is created on the heart click so it remains inside the
-      // browser's allowed user-gesture autoplay path.
-    }
-
     function startLoveSong() {
-      if (!window.YT || !YT.Player) {
-        setTimeout(startLoveSong, 100);
-        return;
-      }
+      if (songPlayer) return;
 
-      if (songPlayer) {
-        songPlayer.playVideo();
-        songPlayer.unMute();
-        return;
-      }
+      const iframe = document.createElement("iframe");
+      iframe.title = "Love song";
+      iframe.allow = "autoplay; encrypted-media";
+      iframe.allowFullscreen = false;
+      iframe.src = "https://www.youtube-nocookie.com/embed/2d-QeQyWMfY"
+        + "?autoplay=1&mute=1&controls=0&playsinline=1&rel=0"
+        + "&loop=1&playlist=2d-QeQyWMfY&enablejsapi=1";
+      document.getElementById("youtubePlayer").appendChild(iframe);
+      songPlayer = iframe;
 
-      songPlayer = new YT.Player("youtubePlayer", {
-        videoId: "2d-QeQyWMfY",
-        playerVars: {
-          autoplay: 1,
-          controls: 0,
-          disablekb: 1,
-          fs: 0,
-          iv_load_policy: 3,
-          modestbranding: 1,
-          loop: 1,
-          playlist: "2d-QeQyWMfY",
-          playsinline: 1,
-          mute: 1,
-          rel: 0
-        },
-        events: {
-          onReady(event) {
-            event.target.playVideo();
-            event.target.unMute();
-            event.target.setVolume(100);
-          },
-          onError() {
-            document.getElementById("songPlayerContainer").classList.add("show");
-          }
-        }
-      });
+      setTimeout(() => {
+        iframe.contentWindow.postMessage(
+          '{"event":"command","func":"unMute","args":[]}',
+          "*"
+        );
+        iframe.contentWindow.postMessage(
+          '{"event":"command","func":"setVolume","args":[100]}',
+          "*"
+        );
+        iframe.contentWindow.postMessage(
+          '{"event":"command","func":"playVideo","args":[]}',
+          "*"
+        );
+      }, 800);
     }
-
-    const youtubeApi = document.createElement("script");
-    youtubeApi.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(youtubeApi);
 
     document.getElementById("loveButton").addEventListener("click", () => {
       document.getElementById("songPlayerContainer").classList.add("show");
