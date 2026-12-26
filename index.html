@@ -320,20 +320,42 @@
     }
 
     let songPlayer = null;
-    let playSongOnReady = false;
+    let songStarted = false;
 
     function onYouTubeIframeAPIReady() {
+      // The player is created on the heart click so it remains inside the
+      // browser's allowed user-gesture autoplay path.
+    }
+
+    function startLoveSong() {
+      if (!window.YT || !YT.Player) {
+        setTimeout(startLoveSong, 100);
+        return;
+      }
+
+      if (songPlayer) {
+        songPlayer.playVideo();
+        songPlayer.unMute();
+        return;
+      }
+
       songPlayer = new YT.Player("youtubePlayer", {
         videoId: "2d-QeQyWMfY",
         playerVars: {
-          autoplay: 0,
+          autoplay: 1,
           controls: 1,
           playsinline: 1,
+          mute: 1,
           rel: 0
         },
         events: {
           onReady(event) {
-            if (playSongOnReady) event.target.playVideo();
+            event.target.playVideo();
+            event.target.unMute();
+            event.target.setVolume(100);
+          },
+          onError() {
+            document.getElementById("songPlayerContainer").classList.add("show");
           }
         }
       });
@@ -345,10 +367,9 @@
 
     document.getElementById("loveButton").addEventListener("click", () => {
       document.getElementById("songPlayerContainer").classList.add("show");
-      if (songPlayer) {
-        songPlayer.playVideo();
-      } else {
-        playSongOnReady = true;
+      if (!songStarted) {
+        songStarted = true;
+        startLoveSong();
       }
       for (let i = 0; i < 100; i++) {
         setTimeout(() => {
