@@ -196,6 +196,13 @@
       text-shadow: 0 4px 18px rgba(129, 26, 79, .38);
       animation: reveal-text 1s ease .35s both;
     }
+    .lyric-line {
+      margin: 0 12px 10px !important;
+      font-size: clamp(20px, 5.5vw, 34px) !important;
+      font-style: italic;
+      letter-spacing: 1px;
+      animation: lyric-glow 1.8s ease-in-out infinite;
+    }
     .song-player {
       position: fixed;
       left: 50%;
@@ -235,6 +242,12 @@
       from { opacity: 0; transform: translateY(24px) scale(.85); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+    @keyframes lyric-glow {
+      50% {
+        transform: scale(1.04);
+        text-shadow: 0 0 22px rgba(255,255,255,.95);
+      }
+    }
     @keyframes float {
       to { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
     }
@@ -261,6 +274,7 @@
   <div class="love-reveal" id="loveReveal" aria-hidden="true">
     <div>
       <div class="big-heart">💖</div>
+      <p class="lyric-line">Yes, yes — I love you, easy to say 💞</p>
       <p>I really love you, Kaavya</p>
     </div>
   </div>
