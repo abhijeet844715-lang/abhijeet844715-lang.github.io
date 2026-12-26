@@ -196,6 +196,34 @@
       text-shadow: 0 4px 18px rgba(129, 26, 79, .38);
       animation: reveal-text 1s ease .35s both;
     }
+    .tap-lines {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      text-align: center;
+    }
+    .tap-line {
+      margin: 0 20px;
+      padding: 14px 22px;
+      border: 1px solid rgba(255,255,255,.5);
+      border-radius: 999px;
+      background: rgba(255,255,255,.18);
+      box-shadow: 0 12px 32px rgba(140,28,75,.22);
+      backdrop-filter: blur(8px);
+      font-size: clamp(21px, 6vw, 38px);
+      text-shadow: 0 3px 14px rgba(129,26,79,.45);
+      opacity: 0;
+      transform: translateY(18px) scale(.82);
+      animation: tap-line-in 1.25s ease forwards;
+    }
+    @keyframes tap-line-in {
+      0% { opacity: 0; transform: translateY(18px) scale(.82); }
+      18%, 72% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-18px) scale(.9); }
+    }
     .lyric-line {
       margin: 0 12px 10px !important;
       font-size: clamp(20px, 5.5vw, 34px) !important;
@@ -272,6 +300,7 @@
       <p>I really love you, Kaavya</p>
     </div>
   </div>
+  <div class="tap-lines" id="tapLines" aria-hidden="true"></div>
   <div class="song-player" id="songPlayerContainer" aria-label="Love song">
     <div id="youtubePlayer"></div>
   </div>
@@ -369,7 +398,27 @@
         songStarted = true;
         startLoveSong();
       }
-      for (let i = 0; i < 100; i++) {
+
+      const cuteLines = [
+        "Kaavya, tumhari smile meri favourite cheez hai 💖",
+        "Tumhare saath har din thoda aur khoobsurat lagta hai 🌸",
+        "Tum meri duniya ki sabse pyari feeling ho ✨",
+        "Dil se bas ek hi wish — tum hamesha meri ho 💗"
+      ];
+      cuteLines.forEach((line, index) => {
+        setTimeout(() => {
+          const lineBox = document.getElementById("tapLines");
+          lineBox.innerHTML = `<p class="tap-line">${line}</p>`;
+          lineBox.setAttribute("aria-hidden", "false");
+        }, index * 1300);
+      });
+      setTimeout(() => {
+        document.getElementById("tapLines").innerHTML = "";
+        document.getElementById("tapLines").setAttribute("aria-hidden", "true");
+      }, cuteLines.length * 1300);
+
+      setTimeout(() => {
+        for (let i = 0; i < 100; i++) {
         setTimeout(() => {
           const message = document.createElement("span");
           message.className = "love-message";
@@ -385,12 +434,14 @@
           document.body.appendChild(message);
           setTimeout(() => message.remove(), 3000);
         }, i * 12);
-      }
+        }
+      }, cuteLines.length * 1300);
+
       setTimeout(() => {
         const reveal = document.getElementById("loveReveal");
         reveal.classList.add("show");
         reveal.setAttribute("aria-hidden", "false");
-      }, 3500);
+      }, cuteLines.length * 1300 + 3500);
     });
   </script>
 </body>
