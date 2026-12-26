@@ -329,30 +329,6 @@
       8%, 92% { opacity: 1; transform: translateY(0) scale(1); }
       100% { opacity: 0; transform: translateY(-18px) scale(.9); }
     }
-    .song-player {
-      position: fixed;
-      left: -10px;
-      bottom: -10px;
-      z-index: -1;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: none;
-    }
-    .song-player.show {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: none;
-    }
-    .song-player iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
     @keyframes big-heart {
       0%, 100% { transform: scale(1) rotate(-2deg); }
       18% { transform: scale(1.18) rotate(3deg); }
@@ -403,9 +379,6 @@
       </div>
     </section>
   </div>
-  <div class="song-player" id="songPlayerContainer" aria-label="Love song">
-    <div id="youtubePlayer"></div>
-  </div>
   <script>
     const hearts = ["💖","💕","💗","💘","❤️","🌹","🌸","🥰","💝","✨"];
     const petals = ["🌹","🌸","🌺","🥀","💐","🌷"];
@@ -453,8 +426,6 @@
     document.getElementById("photoHeart").addEventListener("click", () => {
       photoGallery.classList.add("show");
       photoGallery.setAttribute("aria-hidden", "false");
-      startLoveSong();
-      speakSongLyric();
     });
     document.getElementById("galleryClose").addEventListener("click", closePhotoGallery);
     photoGallery.addEventListener("click", (event) => {
@@ -464,95 +435,7 @@
       if (event.key === "Escape") closePhotoGallery();
     });
 
-    let songPlayer = null;
-    let songStarted = false;
-
-    function speakSongLyric() {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-
-      const russianLyric = new SpeechSynthesisUtterance("Я тебя люблю");
-      russianLyric.lang = "ru-RU";
-      russianLyric.rate = 0.82;
-      russianLyric.pitch = 1.15;
-      russianLyric.volume = 0.9;
-
-      const englishLyric = new SpeechSynthesisUtterance("Yes, yes, I love you, easy to say");
-      englishLyric.lang = "en-US";
-      englishLyric.rate = 0.88;
-      englishLyric.pitch = 1.2;
-      englishLyric.volume = 0.9;
-
-      russianLyric.onend = () => window.speechSynthesis.speak(englishLyric);
-      window.speechSynthesis.speak(russianLyric);
-    }
-
-    function startLoveSong() {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      if (!songPlayer) songPlayer = new AudioContext();
-      const context = songPlayer;
-      if (songStarted && context.state === "running") return;
-
-      function playLoop() {
-        if (!songStarted) return;
-        if (context.state !== "running") {
-          songStarted = false;
-          return;
-        }
-        speakSongLyric();
-        const start = context.currentTime + 0.02;
-        const melody = [
-          523.25, 659.25, 783.99, 659.25,
-          698.46, 783.99, 987.77, 783.99,
-          659.25, 783.99, 1046.5, 987.77,
-          783.99, 659.25, 698.46, 523.25
-        ];
-        melody.forEach((frequency, index) => {
-          const oscillator = context.createOscillator();
-          const gain = context.createGain();
-          const overtone = context.createOscillator();
-          const overtoneGain = context.createGain();
-          const noteStart = start + index * 0.28;
-
-          oscillator.type = "triangle";
-          oscillator.frequency.setValueAtTime(frequency, noteStart);
-          gain.gain.setValueAtTime(0.0001, noteStart);
-          gain.gain.exponentialRampToValueAtTime(0.16, noteStart + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.42);
-
-          overtone.type = "sine";
-          overtone.frequency.setValueAtTime(frequency * 2, noteStart);
-          overtoneGain.gain.setValueAtTime(0.0001, noteStart);
-          overtoneGain.gain.exponentialRampToValueAtTime(0.025, noteStart + 0.03);
-          overtoneGain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.32);
-
-          oscillator.connect(gain);
-          overtone.connect(overtoneGain);
-          gain.connect(context.destination);
-          overtoneGain.connect(context.destination);
-          oscillator.start(noteStart);
-          overtone.start(noteStart);
-          oscillator.stop(noteStart + 0.44);
-          overtone.stop(noteStart + 0.34);
-        });
-        setTimeout(playLoop, 4600);
-      }
-
-      context.resume().then(() => {
-        if (!songStarted) {
-          songStarted = true;
-          playLoop();
-        }
-      }).catch(() => {
-        songStarted = false;
-      });
-    }
-
     document.getElementById("loveButton").addEventListener("click", () => {
-      startLoveSong();
-      speakSongLyric();
-
       const cuteLines = [
         "Kaavya, tumhari smile meri favourite cheez hai 💖",
         "Tumhare saath har din thoda aur khoobsurat lagta hai 🌸",
