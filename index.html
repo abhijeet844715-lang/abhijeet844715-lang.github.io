@@ -442,7 +442,7 @@
     <section class="song-card" role="dialog" aria-modal="true" aria-labelledby="songTitle">
       <button class="song-close" id="songClose" type="button" aria-label="Close song">×</button>
       <h2 id="songTitle">A song for Kaavya 💗</h2>
-      <iframe id="songFrame" title="The YouTube Short" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <div id="songFrame" title="The YouTube Short"></div>
     </section>
   </div>
   <script>
@@ -506,16 +506,62 @@
     });
 
     const songOverlay = document.getElementById("songOverlay");
-    const songFrame = document.getElementById("songFrame");
+    let songPlayer = null;
+    let startSongAfterApiLoad = false;
+
+    function createSongPlayer() {
+      if (!window.YT || !YT.Player) return false;
+      if (songPlayer) {
+        songPlayer.playVideo();
+        songPlayer.unMute();
+        songPlayer.setVolume(100);
+        return true;
+      }
+      songPlayer = new YT.Player("songFrame", {
+        videoId: "2d-QeQyWMfY",
+        playerVars: {
+          autoplay: 1,
+          controls: 1,
+          playsinline: 1,
+          mute: 0,
+          rel: 0
+        },
+        events: {
+          onReady(event) {
+            event.target.playVideo();
+            event.target.unMute();
+            event.target.setVolume(100);
+          },
+          onError() {
+            songOverlay.classList.add("show");
+          }
+        }
+      });
+      return true;
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      if (startSongAfterApiLoad) createSongPlayer();
+    };
+
+    if (!window.YT) {
+      const youtubeApi = document.createElement("script");
+      youtubeApi.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(youtubeApi);
+    }
+
     function openSong() {
       songOverlay.classList.add("show");
       songOverlay.setAttribute("aria-hidden", "false");
-      songFrame.src = "https://www.youtube-nocookie.com/embed/2d-QeQyWMfY?autoplay=1&playsinline=1&rel=0";
+      startSongAfterApiLoad = true;
+      if (!createSongPlayer()) {
+        setTimeout(() => createSongPlayer(), 400);
+      }
     }
     function closeSong() {
       songOverlay.classList.remove("show");
       songOverlay.setAttribute("aria-hidden", "true");
-      songFrame.src = "";
+      if (songPlayer) songPlayer.pauseVideo();
     }
     document.getElementById("songClose").addEventListener("click", closeSong);
     songOverlay.addEventListener("click", (event) => {
