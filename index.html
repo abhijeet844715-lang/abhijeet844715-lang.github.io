@@ -217,7 +217,7 @@
       text-shadow: 0 3px 14px rgba(129,26,79,.45);
       opacity: 0;
       transform: translateY(18px) scale(.82);
-      animation: tap-line-in 15s ease forwards;
+      animation: tap-line-in 10s ease forwards;
     }
     @keyframes tap-line-in {
       0% { opacity: 0; transform: translateY(18px) scale(.82); }
@@ -402,20 +402,19 @@
       const cuteLines = [
         "Kaavya, tumhari smile meri favourite cheez hai 💖",
         "Tumhare saath har din thoda aur khoobsurat lagta hai 🌸",
-        "Tum meri duniya ki sabse pyari feeling ho ✨",
-        "Dil se bas ek hi wish — tum hamesha meri ho 💗"
+        "Tum meri duniya ki sabse pyari feeling ho ✨"
       ];
       cuteLines.forEach((line, index) => {
         setTimeout(() => {
           const lineBox = document.getElementById("tapLines");
           lineBox.innerHTML = `<p class="tap-line">${line}</p>`;
           lineBox.setAttribute("aria-hidden", "false");
-        }, index * 15000);
+        }, index * 10000);
       });
       setTimeout(() => {
         document.getElementById("tapLines").innerHTML = "";
         document.getElementById("tapLines").setAttribute("aria-hidden", "true");
-      }, cuteLines.length * 15000);
+      }, cuteLines.length * 10000);
 
       setTimeout(() => {
         for (let i = 0; i < 100; i++) {
@@ -435,13 +434,13 @@
           setTimeout(() => message.remove(), 3000);
         }, i * 12);
         }
-      }, cuteLines.length * 15000);
+      }, cuteLines.length * 10000);
 
       setTimeout(() => {
         const reveal = document.getElementById("loveReveal");
         reveal.classList.add("show");
         reveal.setAttribute("aria-hidden", "false");
-      }, cuteLines.length * 15000 + 3500);
+      }, cuteLines.length * 10000 + 3500);
     });
   </script>
 </body>
